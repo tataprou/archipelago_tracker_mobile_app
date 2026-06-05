@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="ArchiTracker"/>
+  <meta name="theme-color" content="#111111"/>
+  <link rel="manifest" href="/manifest.json"/>
+  <link rel="apple-touch-icon" href="/icon-192.png"/>
+  <title>Archipelago Tracker</title>
+  <link rel="stylesheet" href="./styles.css"/>
+</head>
+<body>
+
+<!-- INSTALL BANNER -->
+<div class="install-banner hidden" id="installBanner">
+  <span style="font-size:18px;">📲</span>
+  <span class="install-banner-text">Installer l'app sur ton écran !</span>
+  <button class="btn bG" id="btnInstall" style="padding:5px 10px;font-size:11px;">INSTALLER</button>
+  <button class="btn bW" id="btnDismiss" style="padding:5px 8px;font-size:11px;">✕</button>
+</div>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div id="topAvatar" style="width:28px;height:28px;border:2px solid #f5d800;border-radius:50%;background:#f5d800;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#111;overflow:hidden;flex-shrink:0;cursor:pointer;" onclick="navTo('session')">
+    <img id="topAvatarImg" style="display:none;width:100%;height:100%;object-fit:cover;"/>
+    <span id="topAvatarInitials">?</span>
+  </div>
+  <div>
+    <div class="top-bar-title">ARCHI TRACKER</div>
+    <div class="top-bar-sync" id="hdrSync">NOT CONNECTED</div>
+  </div>
+  <div class="top-bar-player" id="hdrPlayer">---</div>
+</div>
+
+<!-- PAGES -->
+
+<!-- SESSION PAGE -->
+<div class="page active" id="page-session">
+  <div class="win" id="winSession" style="background:#00d4bb;">
+    <div class="titlebar tb-teal" id="tbSession">
+      <span>👤</span>
+      <div class="titlebar-title">MA SESSION — <span id="hdrPlayerInner">non configuré</span></div>
+      <div class="win-btns"><div class="wb" id="minSession">_</div><div class="wb cl" id="clSession">X</div></div>
+    </div>
+    <div class="win-body" id="bodySession" style="background:#00d4bb;">
+      <div class="pad">
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <!-- Avatar -->
+          <div style="display:flex;flex-direction:column;align-items:center;gap:5px;">
+            <div class="avatar-big" id="avatarPreview" onclick="document.getElementById('avatarInput').click()">
+              <span id="avatarInitials">?</span>
+              <img id="avatarImg" style="display:none;width:100%;height:100%;object-fit:cover;position:absolute;inset:0;border-radius:50%;"/>
+              <div class="avatar-cam">📷</div>
+            </div>
+            <span style="font-size:9px;font-weight:700;color:rgba(0,0,0,0.5);">CHANGER</span>
+            <input type="file" id="avatarInput" accept="image/*" capture="user" style="display:none;"/>
+          </div>
+          <!-- Fields -->
+          <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+            <div class="fg"><label>Nom joueur</label><input id="playerName" placeholder="MonPseudo" autocomplete="nickname"/></div>
+            <div class="fg"><label>Server ID</label><input id="serverId" placeholder="archi.gg:38281"/></div>
+            <button class="btn bG" id="btnSaveSession" style="width:100%;">✓ ENREGISTRER</button>
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <div class="fg"><label>URL Tracker Archipelago</label>
+            <input id="trackerUrl" placeholder="https://archipelago.gg/tracker/..." inputmode="url"/>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+            <button class="btn bY" id="btnSync" style="flex:1;">↻ SYNC</button>
+            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;border:2px solid #111;padding:6px 10px;background:rgba(255,255,255,0.4);margin:0;font-size:11px;">
+              <input type="checkbox" id="autoRef" style="width:auto;min-height:auto;height:16px;"/> AUTO
+            </label>
+            <input type="number" id="autoSec" value="30" min="10" style="width:56px;min-height:auto;height:40px;"/>
+            <span style="font-weight:900;font-size:11px;align-self:center;">SEC</span>
+          </div>
+        </div>
+      </div>
+      <div class="status-bar"><div class="s-led" id="sesLed"></div><span class="s-txt" id="sesStatus">NON CONNECTE</span></div>
+    </div>
+  </div>
+
+  <div class="win" id="winSpoiler" style="background:#f5d800;">
+    <div class="titlebar tb-yellow" id="tbSpoiler">
+      <span>📄</span>
+      <div class="titlebar-title">SPOILER — <span id="spCount">0</span> entrées</div>
+      <div class="win-btns"><div class="wb" id="minSpoiler">_</div><div class="wb cl" id="clSpoiler">X</div></div>
+    </div>
+    <div class="win-body collapsed" id="bodySpoiler" style="background:#f5d800;">
+      <div class="toolbar">
+        <input type="file" id="spFile" accept=".txt" style="width:auto;max-width:130px;border:none;background:none;padding:0;font-size:11px;min-height:auto;"/>
+        <button class="btn bP" id="btnImport">OPEN</button>
+        <button class="btn bT" id="btnParse">PARSE</button>
+        <button class="btn bPk" id="btnDemo">DEMO!</button>
+      </div>
+      <div class="pad">
+        <label>Colle ton spoiler ici :</label>
+        <textarea id="spText" placeholder="Location (Player): Item (Player)&#10;[Location] Item -> Player"></textarea>
+      </div>
+      <div class="status-bar"><div class="s-led" id="spLed"></div><span class="s-txt" id="spStatus">AUCUN SPOILER</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- TRACKER PAGE -->
+<div class="page" id="page-tracker">
+  <div class="win" id="winTracker" style="background:#a855f7;">
+    <div class="titlebar tb-purple" id="tbTracker">
+      <span>🗺</span>
+      <div class="titlebar-title" style="color:#fff;">PROGRESSION &amp; OUTILS</div>
+      <div class="win-btns"><div class="wb" id="minTracker">_</div><div class="wb cl" id="clTracker">X</div></div>
+    </div>
+    <div class="win-body" id="bodyTracker" style="background:#a855f7;">
+      <!-- Sub-tabs -->
+      <div style="display:flex;overflow-x:auto;border-bottom:3px solid #111;background:rgba(0,0,0,0.12);">
+        <div class="tab active" data-tab="progress" style="padding:8px 14px;border-right:2px solid #111;cursor:pointer;font-weight:900;font-size:11px;text-transform:uppercase;white-space:nowrap;flex-shrink:0;background:rgba(0,0,0,0.1);color:#111;">PROGRESS</div>
+        <div class="tab" data-tab="multi" style="padding:8px 14px;border-right:2px solid #111;cursor:pointer;font-weight:900;font-size:11px;text-transform:uppercase;white-space:nowrap;flex-shrink:0;background:rgba(0,0,0,0.1);color:#111;">JOUEURS</div>
+        <div class="tab" data-tab="news" style="padding:8px 14px;border-right:2px solid #111;cursor:pointer;font-weight:900;font-size:11px;text-transform:uppercase;white-space:nowrap;flex-shrink:0;background:rgba(0,0,0,0.1);color:#111;">NEWS!</div>
+      </div>
+      <div style="padding:10px;">
+
+        <div class="tab-panel active" id="tab-progress">
+          <div class="stat-grid" id="statGrid"></div>
+          <div class="pbar-wrap"><div class="pbar-fill" id="progBar" style="width:0%"></div></div>
+          <div style="font-weight:900;font-size:11px;text-transform:uppercase;color:#fff;margin-bottom:6px;" id="detTitle">DETAILS</div>
+          <div class="detail-list" id="detList"></div>
+        </div>
+
+        <div class="tab-panel" id="tab-multi">
+          <div style="display:flex;gap:6px;margin-bottom:8px;align-items:center;">
+            <button class="btn bT" id="btnRefreshMulti" style="flex:1;">↻ REFRESH</button>
+            <span style="font-size:10px;color:rgba(255,255,255,0.6);font-style:italic;">auto 15s</span>
+          </div>
+          <div id="multiContent"><div class="empty-msg">Synchronise le tracker pour voir les joueurs.</div></div>
+        </div>
+
+        <div class="tab-panel" id="tab-news">
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <button class="btn bT" id="btnRefreshNews" style="flex:1;">↻ REFRESH</button>
+            <button class="btn bY" id="btnMarkRead" style="flex:1;">✓ LU</button>
+          </div>
+          <div id="newsList"><div class="empty-msg">Aucune news.</div></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HINTS PAGE -->
+<div class="page" id="page-hints">
+  <div class="win" id="winHints" style="background:#22c55e;">
+    <div class="titlebar tb-green" id="tbHints">
+      <span>🔍</span>
+      <div class="titlebar-title">HINTS &amp; PRIORITES</div>
+      <div class="win-btns"><div class="wb" id="minHints">_</div><div class="wb cl" id="clHints">X</div></div>
+    </div>
+    <div class="win-body" id="bodyHints" style="background:#22c55e;">
+      <div style="padding:10px;">
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <input id="hintSearch" placeholder="Nom de l'objet..." style="flex:1;" inputmode="search"/>
+          <button class="btn bY" id="btnHintSearch">GO!</button>
+        </div>
+        <div id="hintResults"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="win" id="winPrio" style="background:#f472b6;">
+    <div class="titlebar tb-pink" id="tbPrio">
+      <span>📬</span>
+      <div class="titlebar-title">REQUETES PRIORITE</div>
+      <div class="win-btns"><div class="wb" id="minPrio">_</div><div class="wb cl" id="clPrio">X</div></div>
+    </div>
+    <div class="win-body" id="bodyPrio" style="background:#f472b6;">
+      <div style="padding:10px;">
+        <div class="sec-title">RECUES</div>
+        <div id="priRecv"></div>
+        <div class="sec-title" style="margin-top:10px;">ENVOYEES</div>
+        <div id="priSent"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT PAGE -->
+<div class="page" id="page-chat">
+  <div class="win" id="winChat" style="background:#f472b6;">
+    <div class="titlebar tb-pink" id="tbChat">
+      <span>💬</span>
+      <div class="titlebar-title">MSN CHAT — <span id="chatRoomName">Lobby</span></div>
+      <div class="win-btns"><div class="wb" id="minChat">_</div><div class="wb cl" id="clChat">X</div></div>
+    </div>
+    <div class="win-body" id="bodyChat" style="background:#f472b6;">
+      <!-- Online users strip -->
+      <div class="online-strip" id="onlineStrip">
+        <span style="font-size:10px;font-weight:900;color:rgba(0,0,0,0.4);flex-shrink:0;">EN LIGNE :</span>
+      </div>
+      <!-- Room pills -->
+      <div class="room-pills" id="roomPills">
+        <div class="room-pill active" data-room="lobby">Lobby</div>
+        <div class="room-pill" data-room="hints">Hints</div>
+        <div class="room-pill" data-room="priority">Requetes</div>
+        <div class="room-pill" data-room="spoil">Spoiler</div>
+      </div>
+      <div style="padding:8px;">
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="emo-bar">
+          <div class="emo" data-emo=":)">:)</div>
+          <div class="emo" data-emo=":D">:D</div>
+          <div class="emo" data-emo=":P">:P</div>
+          <div class="emo" data-emo=";)">😉</div>
+          <div class="emo" data-emo=":o">:o</div>
+          <div class="emo" data-emo="<3">♥</div>
+          <div class="emo" data-emo="(Y)">👍</div>
+          <div class="emo" data-emo="^^">^^</div>
+          <div class="emo" data-emo="lol">lol</div>
+          <div class="emo" data-emo="GG!">GG!</div>
+        </div>
+        <div class="chat-input-row">
+          <input id="chatInput" placeholder="Tape ton message..." autocomplete="off"/>
+          <button class="btn bP" id="btnSendMsg">➤</button>
+        </div>
+        <div class="quick-row">
+          <button class="btn bG" data-quick="GG a tous !">GG!</button>
+          <button class="btn bT" data-quick="Quelqu'un a mon item ?">Mon item?</button>
+          <button class="btn bY" data-quick="Je check la zone !">Je check!</button>
+          <button class="btn bW" data-quick="Besoin d'aide !">Help!</button>
+        </div>
+      </div>
+      <div class="status-bar"><div class="s-led on"></div><span class="s-txt" id="chatStatus">Chat actif</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav" id="bottomNav">
+  <div class="nav-item active" data-page="session">
+    <div class="nav-icon">👤</div>
+    <div class="nav-label">Session</div>
+  </div>
+  <div class="nav-item" data-page="tracker">
+    <div class="nav-icon">🗺</div>
+    <div class="nav-label">Tracker</div>
+  </div>
+  <div class="nav-item" data-page="hints">
+    <div class="nav-icon">🔍</div>
+    <div class="nav-label">Hints</div>
+  </div>
+  <div class="nav-item" data-page="chat">
+    <div class="nav-icon">💬</div>
+    <div class="nav-label" id="chatNavLabel">Chat</div>
+  </div>
+</nav>
+
+<script src="./app.js"></script>
+</body>
+</html>

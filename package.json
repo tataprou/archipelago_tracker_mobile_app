@@ -1,0 +1,8 @@
+{
+  "name": "archipelago-tracker",
+  "version": "3.0.0",
+  "description": "Tracker Archipelago — MSN 90s PWA Edition",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18.0.0" }
+}
